@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: stocktrend
+      POSTGRES_USER: stocktrend
+      POSTGRES_PASSWORD: stocktrend
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stocktrend -d stocktrend"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_HOST: db
+      DB_NAME: stocktrend
+      DB_USER: stocktrend
+      DB_PASSWORD: stocktrend
+      # Set these in a .env file next to this compose file; never commit real values.
+      ALPHAVANTAGE_API_KEY: ${ALPHAVANTAGE_API_KEY:-demo}
+      APP_AUTH_USERNAME: ${APP_AUTH_USERNAME:-demo}
+      APP_AUTH_PASSWORD: ${APP_AUTH_PASSWORD:-demo}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

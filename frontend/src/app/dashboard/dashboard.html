@@ -1,0 +1,49 @@
+<section class="controls">
+  <form (ngSubmit)="add()">
+    <input
+      [(ngModel)]="tickerInput"
+      name="ticker"
+      placeholder="Adicionar ticker (ex: AAPL, MSFT, PETR4.SA)"
+    />
+    <button type="submit" [disabled]="loading()">Adicionar</button>
+  </form>
+
+  <label class="horizon">
+    Horizonte
+    <input
+      type="number"
+      min="1"
+      max="30"
+      [(ngModel)]="horizonDays"
+      name="horizon"
+      (change)="load()"
+    />
+    dias
+  </label>
+</section>
+
+<ul class="chips">
+  @for (ticker of tickers(); track ticker) {
+    <li>
+      {{ ticker }}
+      <button type="button" aria-label="Remover {{ ticker }}" (click)="remove(ticker)">×</button>
+    </li>
+  } @empty {
+    <li class="empty">Nenhum ticker selecionado.</li>
+  }
+</ul>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+@if (loading()) {
+  <p class="loading">Carregando...</p>
+}
+
+<app-price-chart [snapshots]="snapshots()" />
+
+<section class="trends">
+  @for (snapshot of snapshots(); track snapshot.ticker) {
+    <app-trend-card [trend]="snapshot.trend" [backtest]="snapshot.backtest" />
+  }
+</section>

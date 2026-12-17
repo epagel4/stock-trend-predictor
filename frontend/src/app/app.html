@@ -1,0 +1,14 @@
+<main>
+  <header class="app-header">
+    <h1>Stock Trend Predictor</h1>
+    @if (auth.isLoggedIn()) {
+      <button type="button" class="link" (click)="auth.logout()">Sair</button>
+    }
+  </header>
+
+  @if (auth.isLoggedIn()) {
+    <app-dashboard />
+  } @else {
+    <app-login />
+  }
+</main>

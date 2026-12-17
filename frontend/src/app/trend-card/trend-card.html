@@ -1,0 +1,38 @@
+<article class="trend-card" [class]="trend().direction.toLowerCase()">
+  <header>
+    <h3>{{ trend().ticker }}</h3>
+    <span class="direction">{{ label[trend().direction] }}</span>
+  </header>
+  <p class="projection">
+    Projecao {{ trend().horizonDays }}d: <strong>{{ trend().projectedClose }}</strong>
+  </p>
+  <p class="meta">Aderencia do ajuste (R²): {{ trend().confidence }}%</p>
+  <p class="meta">
+    Media 10d: {{ trend().shortTermAverage }} · Media 30d: {{ trend().longTermAverage }}
+  </p>
+
+  @if (backtest().evaluated > 0) {
+    <section class="backtest" [class.weak]="!beatsBaseline()">
+      <h4>Desempenho historico</h4>
+      <p>
+        Acerto <strong>{{ backtest().accuracy }}%</strong> em {{ backtest().evaluated }} dias
+        avaliados · baseline {{ backtest().baselineAccuracy }}%
+      </p>
+      @if (!beatsBaseline()) {
+        <p class="meta">
+          Nao supera o baseline: neste ticker, chutar o resultado mais comum acertaria igual ou mais.
+        </p>
+      }
+      <p class="meta">Erro medio da projecao: {{ backtest().meanAbsoluteErrorPct }}%</p>
+      <ul class="meta">
+        @for (row of backtest().byDirection; track row.direction) {
+          @if (row.predicted > 0) {
+            <li>
+              {{ label[row.direction] }}: {{ row.correct }}/{{ row.predicted }} ({{ row.accuracy }}%)
+            </li>
+          }
+        }
+      </ul>
+    </section>
+  }
+</article>

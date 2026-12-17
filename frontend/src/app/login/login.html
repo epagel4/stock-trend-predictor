@@ -1,0 +1,16 @@
+<form class="login" (ngSubmit)="submit()">
+  <h2>Entrar</h2>
+  <input [(ngModel)]="username" name="username" placeholder="Usuario" autocomplete="username" />
+  <input
+    [(ngModel)]="password"
+    name="password"
+    type="password"
+    placeholder="Senha"
+    autocomplete="current-password"
+  />
+  <button type="submit" [disabled]="loading()">{{ loading() ? 'Entrando...' : 'Entrar' }}</button>
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+  <p class="hint">Credencial padrao do ambiente local: <code>demo / demo</code></p>
+</form>
